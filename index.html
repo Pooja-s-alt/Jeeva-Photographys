@@ -16,8 +16,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/animations.css?v=4.3_slide3_fix" />
-  <link rel="stylesheet" href="css/style.css?v=4.3_slide3_fix" />
+  <link rel="stylesheet" href="css/animations.css?v=4.4_3d_anim" />
+  <link rel="stylesheet" href="css/style.css?v=4.4_3d_anim" />
+
+  <!-- React 18 & Framer Motion ESM Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom": "https://esm.sh/react-dom@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "framer-motion": "https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -38,7 +50,6 @@
         <a href="#why-choose" class="nav-link">Why Us</a>
         <a href="#testimonials" class="nav-link">Testimonials</a>
         <a href="#contact" class="nav-link">Contact</a>
-
       </nav>
 
       <div class="nav-actions">
@@ -53,163 +64,172 @@
     </div>
   </header>
 
-  <!-- ================= 1. HERO SECTION ================= -->
+  <!-- ================= 1. HERO SECTION (Sticky Scroll-Pinned Stage) ================= -->
   <section class="hero-section" id="hero">
-    <div class="hero-background" id="heroBackground">
-      <div class="hero-slide active">
-        <img 
-          src="images/hero-slide-1.jpg" 
-          alt="Jeeva Photography Couple Candid" 
-          class="hero-bg-img hero-img-couple" 
-        />
+    <div class="jp-hero-sticky-viewport" id="heroStickyViewport">
+      <div class="hero-background" id="heroBackground">
+        <div class="hero-slide active">
+          <img 
+            src="images/hero-slide-1.jpg" 
+            alt="Jeeva Photography Couple Candid" 
+            class="hero-bg-img hero-img-couple" 
+          />
+        </div>
+        <div class="hero-slide">
+          <img 
+            src="images/hero-slide-2.jpg" 
+            alt="Jeeva Photography Bridal & Traditional Moments" 
+            class="hero-bg-img hero-img-bridal" 
+          />
+        </div>
+        <div class="hero-slide">
+          <img 
+            src="images/hero-slide-3.jpg" 
+            alt="Jeeva Photography Growing Together" 
+            class="hero-bg-img hero-img-portrait" 
+          />
+        </div>
+        <div class="hero-overlay"></div>
       </div>
-      <div class="hero-slide">
-        <img 
-          src="images/hero-slide-2.jpg" 
-          alt="Jeeva Photography Bridal & Traditional Moments" 
-          class="hero-bg-img hero-img-bridal" 
-        />
+
+      <!-- React + Framer Motion Hero Photographer Stage (Backdrop Type + Animated Cutout + Thumbnail Strip) -->
+      <div id="heroPhotographerStage" class="jp-hero-stage-mount"></div>
+
+      <div class="container hero-content">
+        <h1 class="hero-title hero-enter-1">
+          Preserving Timeless Emotions.<br />
+          <span class="highlight">Crafting Visual Legacies.</span>
+        </h1>
+
+        <div class="hero-divider hero-enter-2"></div>
+
+        <p class="hero-subtitle hero-enter-2">
+          A masterclass fine-art studio dedicated to documenting unscripted emotion, royal wedding ceremonies &amp; unforgettable life chapters with bespoke elegance.
+        </p>
+
+        <div class="hero-buttons hero-enter-3">
+          <a href="#portfolio" class="btn btn-primary">
+            <span>Explore Portfolio</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="#about" id="heroFounderProfileBadge" class="jp-hero-profile-badge" aria-label="Scroll to Founder Jeeva" title="Meet Founder Jeeva">
+            <span class="jp-hero-profile-ring" aria-hidden="true"></span>
+            <img src="images/founder-fullbody.png" alt="Jeeva Founder Profile" class="jp-hero-profile-img" />
+          </a>
+          <a href="#contact" class="btn btn-secondary">
+            <span>Book a Session</span>
+          </a>
+          <a href="#highlights" class="btn btn-outline-gold">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Watch Highlights</span>
+          </a>
+        </div>
+
+        <!-- Quick Trust Indicators on Hero -->
+        <div class="hero-trust-bar hero-enter-4">
+          <div class="hero-trust-item">
+            <span class="trust-num">16+</span>
+            <span class="trust-lbl">Years Mastery</span>
+          </div>
+          <div class="hero-trust-sep"></div>
+          <div class="hero-trust-item">
+            <span class="trust-num">571+</span>
+            <span class="trust-lbl">Celebrations</span>
+          </div>
+          <div class="hero-trust-sep"></div>
+          <div class="hero-trust-item">
+            <span class="trust-num">4K</span>
+            <span class="trust-lbl">Cinema Grade</span>
+          </div>
+          <div class="hero-trust-sep"></div>
+          <div class="hero-trust-item">
+            <span class="trust-num">100%</span>
+            <span class="trust-lbl">Artisanal Finish</span>
+          </div>
+        </div>
       </div>
-      <div class="hero-slide">
-        <img 
-          src="images/hero-slide-3.jpg" 
-          alt="Jeeva Photography Growing Together" 
-          class="hero-bg-img hero-img-portrait" 
-        />
-      </div>
-      <div class="hero-overlay"></div>
+
+      <a href="#about" class="hero-scroll-indicator" aria-label="Scroll down to About section">
+        <span>Scroll to Animate</span>
+        <div class="scroll-mouse">
+          <div class="scroll-wheel"></div>
+        </div>
+      </a>
     </div>
-
-    <div class="container hero-content">
-      
-
-
-
-      <h1 class="hero-title reveal reveal-delay-2">
-        Preserving Timeless Emotions.<br />
-        <span class="highlight">Crafting Visual Legacies.</span>
-      </h1>
-
-      <div class="hero-divider reveal reveal-delay-2"></div>
-
-      <p class="hero-subtitle reveal reveal-delay-3">
-        A masterclass fine-art studio dedicated to documenting unscripted emotion, royal wedding ceremonies &amp; unforgettable life chapters with bespoke elegance.
-      </p>
-
-      <div class="hero-buttons reveal reveal-delay-4">
-        <a href="#portfolio" class="btn btn-primary">
-          <span>Explore Portfolio</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </a>
-        <a href="#highlights" class="btn btn-outline-gold">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span>Watch Highlights</span>
-        </a>
-        <a href="#contact" class="btn btn-secondary">
-          <span>Book a Session</span>
-        </a>
-      </div>
-
-      <!-- Quick Trust Indicators on Hero -->
-      <div class="hero-trust-bar reveal reveal-delay-4">
-        <div class="hero-trust-item">
-          <span class="trust-num">16+</span>
-          <span class="trust-lbl">Years Mastery</span>
-        </div>
-        <div class="hero-trust-sep"></div>
-        <div class="hero-trust-item">
-          <span class="trust-num">571+</span>
-          <span class="trust-lbl">Celebrations</span>
-        </div>
-        <div class="hero-trust-sep"></div>
-        <div class="hero-trust-item">
-          <span class="trust-num">4K</span>
-          <span class="trust-lbl">Cinema Grade</span>
-        </div>
-        <div class="hero-trust-sep"></div>
-        <div class="hero-trust-item">
-          <span class="trust-num">100%</span>
-          <span class="trust-lbl">Artisanal Finish</span>
-        </div>
-      </div>
-    </div>
-
-    <a href="#about" class="hero-scroll-indicator" aria-label="Scroll down to About section">
-      <span>Scroll Down</span>
-      <div class="scroll-mouse">
-        <div class="scroll-wheel"></div>
-      </div>
-    </a>
   </section>
 
 
   <!-- ================= 2. INTRODUCTION / ABOUT SECTION (Warm Linen / Cream) ================= -->
-  <section class="section-pad theme-cream" id="about">
+  <section class="section-pad theme-cream jp-about-upgraded" id="about">
     <div class="container">
-      <div class="about-grid">
-        
-        <!-- Left Image Composition (Founder Portrait) -->
-        <div class="about-image-wrapper reveal">
-          <div class="founder-portrait-frame">
-            <img 
-              src="images/founder.jpg" 
-              alt="Jeeva - Founder & Master Photographer at Jeeva Photography" 
-              class="about-img-main" 
-            />
-            <div class="founder-caption-card">
-              <h4 class="founder-name">Jeeva</h4>
-              <p class="founder-role">Founder & Lead Artist</p>
-            </div>
+      <!-- Centered Editorial Founder Story Intro -->
+      <div class="about-intro-header reveal">
+        <span class="section-tag">About The Founder</span>
+        <h2 class="section-heading">
+          <span class="script-accent">Meet</span> Jeeva
+        </h2>
+        <div class="about-founder-subpill">
+          <img
+            src="images/founder.jpg"
+            alt="Jeeva - Founder & Master Photographer at Jeeva Photography"
+            class="about-img-main about-mini-avatar"
+          />
+          <div class="about-mini-meta">
+            <span class="founder-name">Jeeva</span>
+            <span class="founder-role">Founder &amp; Lead Artist</span>
           </div>
-          <div class="about-floating-badge">
-            <span class="badge-num">571+</span>
-            <span class="badge-label">Happy Clients</span>
+        </div>
+        <h3 class="about-exp-subheading">
+          16+ Years of Capturing Beautiful Stories
+        </h3>
+        <p class="about-lead-text about-intro-lead">
+          With over 16 years of dedicated mastery in the photography field, Jeeva has been turning meaningful celebrations and authentic human connections into timeless visual heirlooms.
+        </p>
+        <p class="about-lead-text about-intro-secondary">
+          From intimate ceremonies to grand destination weddings, every frame is crafted with a meticulous eye for natural light, heartfelt emotion, editorial composition, and soulful storytelling.
+        </p>
+
+        <div class="about-quote-box about-intro-quote">
+          “Trusted by clients to capture their most meaningful moments.”
+        </div>
+
+        <div class="about-features-list about-features-pills">
+          <div class="about-feature-item">
+            <span class="feature-check-icon">✓</span>
+            <span class="feature-item-text">Cinematic Color Palette</span>
+          </div>
+          <div class="about-feature-item">
+            <span class="feature-check-icon">✓</span>
+            <span class="feature-item-text">Candid Emotional Essence</span>
+          </div>
+          <div class="about-feature-item">
+            <span class="feature-check-icon">✓</span>
+            <span class="feature-item-text">Heritage &amp; Royal Venues</span>
+          </div>
+          <div class="about-feature-item">
+            <span class="feature-check-icon">✓</span>
+            <span class="feature-item-text">Master Retouching &amp; Framing</span>
           </div>
         </div>
 
-        <!-- Right Story Content -->
-        <div class="about-text-content reveal reveal-delay-1">
-          <span class="section-tag">About The Founder</span>
-          <h2 class="section-heading">
-            <span class="script-accent">Meet</span> Jeeva
-          </h2>
-          <h3 style="font-family: var(--font-sans); font-size: 1.4rem; color: var(--bg-green-primary); margin-bottom: 1.2rem; font-weight: 700; letter-spacing: -0.01em;">
-            16+ Years of Capturing Beautiful Stories
-          </h3>
-          <p class="about-lead-text">
-            With over 16 years of dedicated mastery in the photography field, Jeeva has been turning meaningful celebrations and authentic human connections into timeless visual heirlooms.
-          </p>
-          <p class="about-lead-text" style="color: var(--text-dark-muted); font-size: 0.98rem;">
-            From intimate ceremonies to grand destination weddings, every frame is crafted with a meticulous eye for natural light, heartfelt emotion, editorial composition, and soulful storytelling.
-          </p>
-
-          <div class="about-quote-box">
-            “Trusted by clients to capture their most meaningful moments.”
-          </div>
-
-          <div class="about-features-list">
-            <div class="about-feature-item">
-              <span class="feature-check-icon">✓</span>
-              <span class="feature-item-text">Cinematic Color Palette</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="feature-check-icon">✓</span>
-              <span class="feature-item-text">Candid Emotional Essence</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="feature-check-icon">✓</span>
-              <span class="feature-item-text">Heritage & Royal Venues</span>
-            </div>
-            <div class="about-feature-item">
-              <span class="feature-check-icon">✓</span>
-              <span class="feature-item-text">Master Retouching & Framing</span>
-            </div>
-          </div>
-
+        <div class="about-intro-cta-row">
           <a href="#packages" class="btn btn-cream-dark">Explore Our Packages</a>
+          <div class="about-clients-cluster">
+            <div class="about-avatar-stack" aria-hidden="true">
+              <img src="images/portfolio-candid-bride-shy-smile.jpg" alt="" />
+              <img src="images/portfolio-engagement-curtain-embrace.jpg" alt="" />
+              <img src="images/portfolio-wedding-pillar-couple.jpg" alt="" />
+            </div>
+            <div class="about-floating-badge about-inline-badge">
+              <span class="badge-num">571+</span>
+              <span class="badge-label">Happy Clients</span>
+            </div>
+          </div>
         </div>
-
       </div>
+
+      <!-- React + Framer Motion + GSAP 3D Floating Founder Showcase -->
+      <div id="aboutFloatingFounderMount" class="jp-about-stage-mount"></div>
     </div>
   </section>
 
@@ -1483,11 +1503,17 @@
     <span id="toastMessage">Enquiry sent successfully!</span>
   </div>
 
+  <!-- Scroll-Driven Profile-to-Standing Founder Transition Layer -->
+  <div id="founderScrollGhostMount" aria-hidden="true"></div>
+
   <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="js/portfolio-data.js?v=4.0_live_update"></script>
   <script src="js/video-data.js?v=4.0_live_update"></script>
   <script src="js/db-sync.js?v=4.0_live_update"></script>
   <script src="js/lightbox.js?v=4.0_live_update"></script>
   <script src="js/main.js?v=4.0_live_update"></script>
+  <script type="module" src="js/motion-sections.js?v=4.4_3d_anim"></script>
 </body>
 </html>

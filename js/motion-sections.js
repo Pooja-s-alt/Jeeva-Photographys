@@ -287,21 +287,31 @@ function HeroPhotographerStage() {
 
     const onReady = () => {
       vid.pause();
+      if (window.scrollY < 4 && vid.currentTime === 0) {
+        try { vid.currentTime = 0.01; } catch {}
+      }
       onScroll();
     };
 
+    const onCanPlay = () => setVideoReady(true);
+
     vid.addEventListener('loadedmetadata', onReady);
     vid.addEventListener('loadeddata', onReady);
+    vid.addEventListener('canplay', onCanPlay);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     if (vid.readyState >= 1) {
       onReady();
     }
+    if (vid.readyState >= 3) {
+      setVideoReady(true);
+    }
 
     return () => {
       vid.removeEventListener('loadedmetadata', onReady);
       vid.removeEventListener('loadeddata', onReady);
+      vid.removeEventListener('canplay', onCanPlay);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
@@ -441,20 +451,32 @@ function HeroPhotographerStage() {
         },
         useVideoMode
           ? h(
-              'video',
-              {
-                ref: videoRef,
-                className: `jp-hero-cutout-img jp-hero-cutout-video ${videoReady ? 'is-ready' : ''}`,
-                muted: true,
-                playsInline: true,
-                preload: 'auto',
-                poster: 'images/hero-photographer-1.png',
-                'aria-label': 'Jeeva — Scroll-Animated Fine-Art Photographer',
-                onCanPlay: () => setVideoReady(true),
-                onLoadedData: () => setVideoReady(true),
-                onError: () => setUseVideoMode(false),
-              },
-              h('source', { src: 'images/jeeva-photographer-transparent.webm', type: 'video/webm' })
+              React.Fragment,
+              null,
+              !videoReady &&
+                h('img', {
+                  src: 'images/hero-photographer-1.png',
+                  alt: 'Jeeva — Fine-Art Wedding Photographer Portrait',
+                  className: 'jp-hero-cutout-img',
+                  draggable: false,
+                }),
+              h(
+                'video',
+                {
+                  ref: videoRef,
+                  className: `jp-hero-cutout-img jp-hero-cutout-video ${videoReady ? 'is-ready' : ''}`,
+                  style: { opacity: videoReady ? 1 : 0 },
+                  muted: true,
+                  playsInline: true,
+                  preload: 'auto',
+                  poster: 'images/hero-photographer-1.png',
+                  'aria-label': 'Jeeva — Scroll-Animated Fine-Art Photographer',
+                  onCanPlay: () => setVideoReady(true),
+                  onLoadedData: () => setVideoReady(true),
+                  onError: () => setUseVideoMode(false),
+                },
+                h('source', { src: 'images/jeeva-photographer-transparent.webm', type: 'video/webm' })
+              )
             )
           : h(
               AnimatePresence,

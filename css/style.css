@@ -4103,6 +4103,7 @@ ul, ol {
   flex-direction: column;
   align-items: center;
   perspective: 1200px;
+  isolation: isolate;
 }
 
 .jp-hero-studio-aura {
@@ -4180,7 +4181,6 @@ ul, ol {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform-style: preserve-3d;
   margin-top: clamp(0.15rem, 0.8vh, 0.5rem);
 }
 
@@ -4213,7 +4213,8 @@ ul, ol {
   background: transparent;
   pointer-events: none;
   filter: none;
-  will-change: transform;
+  transition: opacity 0.25s ease;
+  will-change: transform, opacity;
 }
 
 .jp-hero-pose-pills {
@@ -4851,10 +4852,18 @@ ul, ol {
     padding: 0;
   }
 
+  .jp-hero-stage-mount,
+  .jp-hero-stage,
+  .jp-hero-strip-wrap {
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .hero-section .hero-content {
-    padding-left: 1rem;
-    padding-right: 1rem;
-    max-width: 900px;
+    width: 100%;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    max-width: 100%;
   }
 
   .jp-hero-sticky-viewport {

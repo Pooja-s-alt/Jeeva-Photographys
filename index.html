@@ -17,8 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/animations.css?v=4.5_3d_anim" />
-  <link rel="stylesheet" href="css/style.css?v=4.5_3d_anim" />
+  <link rel="stylesheet" href="css/animations.css?v=5.0_3d_seq" />
+  <link rel="stylesheet" href="css/style.css?v=5.0_3d_seq" />
 
   <!-- React 18 & Framer Motion ESM Import Map -->
   <script type="importmap">
@@ -65,7 +65,7 @@
     </div>
   </header>
 
-  <!-- ================= 1. HERO SECTION (Sticky Scroll-Pinned Stage) ================= -->
+  <!-- ================= 1. HERO SECTION (GSAP ScrollTrigger Pinned Stage) ================= -->
   <section class="hero-section" id="hero">
     <div class="jp-hero-sticky-viewport" id="heroStickyViewport">
       <div class="hero-background" id="heroBackground">
@@ -112,10 +112,6 @@
           <a href="#portfolio" class="btn btn-primary">
             <span>Explore Portfolio</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </a>
-          <a href="#about" id="heroFounderProfileBadge" class="jp-hero-profile-badge" aria-label="Scroll to Founder Jeeva" title="Meet Founder Jeeva">
-            <span class="jp-hero-profile-ring" aria-hidden="true"></span>
-            <img src="images/founder-fullbody.png" alt="Jeeva Founder Profile" class="jp-hero-profile-img" />
           </a>
           <a href="#contact" class="btn btn-secondary">
             <span>Book a Session</span>
@@ -1504,9 +1500,6 @@
     <span id="toastMessage">Enquiry sent successfully!</span>
   </div>
 
-  <!-- Scroll-Driven Profile-to-Standing Founder Transition Layer -->
-  <div id="founderScrollGhostMount" aria-hidden="true"></div>
-
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -1515,6 +1508,6 @@
   <script src="js/db-sync.js?v=4.0_live_update"></script>
   <script src="js/lightbox.js?v=4.0_live_update"></script>
   <script src="js/main.js?v=4.0_live_update"></script>
-  <script type="module" src="js/motion-sections.js?v=4.5_3d_anim"></script>
+  <script type="module" src="js/motion-sections.js?v=5.0_3d_seq"></script>
 </body>
 </html>

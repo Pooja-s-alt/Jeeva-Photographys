@@ -1,34 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-  useSpring,
-  useMotionValue,
-  useReducedMotion,
-} from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const h = React.createElement;
 
-const HERO_POSES = [
-  {
-    src: 'images/hero-photographer-1.png',
-    alt: 'Jeeva — Fine-Art Wedding Photographer Portrait',
-    caption: '01 · Visual Storyteller',
-  },
-  {
-    src: 'images/hero-photographer-2.png',
-    alt: 'Jeeva — Focusing the Camera Lens',
-    caption: '02 · Precision & Light',
-  },
-  {
-    src: 'images/hero-photographer-3.png',
-    alt: 'Jeeva — Capturing Timeless Moments Through the Lens',
-    caption: '03 · Framing Emotion',
-  },
-];
+const TOTAL_HERO_FRAMES = 192;
+const FRAME_WIDTH = 720;
+const FRAME_HEIGHT = 1280;
+
+function getHeroFramePath(index) {
+  const num = String(Math.max(1, Math.min(TOTAL_HERO_FRAMES, index + 1))).padStart(3, '0');
+  return `images/hero-frames/frame-${num}.webp`;
+}
 
 const HERO_STRIP_PHOTOS = [
   {
@@ -159,21 +143,21 @@ function useIsCoarsePointer() {
 }
 
 /* ============================================================================
-   ANIMATION 1: HERO PHOTOGRAPHER STAGE
+   COORDINATED HERO + ABOUT SHARED CANVAS JOURNEY
+   - Phase 1 (0..82% Hero pin): 192-frame camera animation + PHOTOGRAPHY JEEVA reveal
+   - Phase 2 (82..100% Hero pin): Hold final smiling pose (frame 192)
+   - Phase 3 (Hero unpin -> About center): Single shared Canvas travels Hero -> About
+   - Phase 4 (About center & beyond): Character settles stationary inside #about
    ============================================================================ */
 function HeroPhotographerStage() {
   const stageRef = useRef(null);
-  const videoRef = useRef(null);
-  const [poseIndex, setPoseIndex] = useState(0);
-  const [useVideoMode, setUseVideoMode] = useState(true);
-  const [videoReady, setVideoReady] = useState(false);
-  const [activeStripIdx, setActiveStripIdx] = useState(2);
+  const subLabelRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const [activeStripIdx, setActiveStripIdx] = useState(0);
   const [studioName, setStudioName] = useState('Jeeva');
   const [studioSub, setStudioSub] = useState('Photography');
   const prefersReduced = useReducedMotion();
-  const isMobileOrCoarse = useIsCoarsePointer();
 
-  // Sync studio display text with JeevaDB if customized in Admin
   useEffect(() => {
     const syncBrand = () => {
       if (typeof window.JeevaDB !== 'undefined' && typeof window.JeevaDB.getHome === 'function') {
@@ -193,183 +177,29 @@ function HeroPhotographerStage() {
     };
   }, []);
 
-  // Preload photographer pose cutouts for instantaneous zero-flicker morphing
+  // Build single-line Hero backdrop text ("photography jeeva")
+  const backdropBrandText = `${studioSub} ${studioName}`.trim().toLowerCase();
+
   useEffect(() => {
-    HERO_POSES.forEach((p) => {
-      const img = new Image();
-      img.src = p.src;
-    });
+    const onHeroProgress = (e) => {
+      const p = e.detail ? e.detail.heroProgress : 0;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      if (subLabelRef.current) {
+        const textP = Math.min(1, p / 0.35);
+        subLabelRef.current.style.opacity = String((0.72 + textP * 0.28).toFixed(3));
+      }
+      const nextStrip = Math.min(
+        HERO_STRIP_PHOTOS.length - 1,
+        Math.floor(Math.min(0.999, p / 0.85) * HERO_STRIP_PHOTOS.length)
+      );
+      setActiveStripIdx((prev) => (prev !== nextStrip ? nextStrip : prev));
+    };
+
+    window.addEventListener('jeeva:heroProgress', onHeroProgress);
+    return () => window.removeEventListener('jeeva:heroProgress', onHeroProgress);
   }, []);
-
-  // Scroll-scrubbed thumbnail highlight (fallback when video unavailable)
-  useEffect(() => {
-    if (prefersReduced) return;
-    if (!useVideoMode) {
-      const onScrollFallback = () => {
-        const pinTravel = getHeroPinTravel();
-        const p = Math.max(0, Math.min(1, window.scrollY / pinTravel));
-        const nextPose = Math.min(HERO_POSES.length - 1, Math.floor(p * HERO_POSES.length));
-        setPoseIndex(nextPose);
-      };
-      onScrollFallback();
-      window.addEventListener('scroll', onScrollFallback, { passive: true });
-      return () => window.removeEventListener('scroll', onScrollFallback);
-    }
-  }, [prefersReduced, useVideoMode]);
-
-  // Scrub transparent foreground video & thumbnail strip strictly during pinned Hero scroll
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid || !useVideoMode) return;
-
-    vid.pause();
-
-    if (prefersReduced) {
-      try { vid.currentTime = 0; } catch {}
-      return;
-    }
-
-    let rafId = null;
-    let targetTime = 0;
-    let smoothTime = 0;
-
-    const getScrollProgress = () => {
-      const pinTravel = getHeroPinTravel();
-      return Math.max(0, Math.min(1, window.scrollY / pinTravel));
-    };
-
-    const tick = () => {
-      rafId = null;
-      const duration = vid.duration && Number.isFinite(vid.duration) ? vid.duration : 8;
-      const maxTime = Math.max(0, duration - 0.04);
-      const p = getScrollProgress();
-      targetTime = p * maxTime;
-
-      smoothTime += (targetTime - smoothTime) * 0.25;
-      if (Math.abs(targetTime - smoothTime) < 0.008) {
-        smoothTime = targetTime;
-      }
-
-      if (vid.readyState >= 1 && !vid.seeking) {
-        if (Math.abs(vid.currentTime - smoothTime) > 0.015) {
-          try {
-            vid.currentTime = smoothTime;
-          } catch {}
-        }
-      }
-
-      if (Math.abs(targetTime - smoothTime) > 0.008 || vid.seeking) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onScroll = () => {
-      const p = getScrollProgress();
-      const nextStrip = Math.min(HERO_STRIP_PHOTOS.length - 1, Math.floor(p * HERO_STRIP_PHOTOS.length));
-      setActiveStripIdx(nextStrip);
-
-      // Subtle lens flash glint right when Jeeva aims camera at viewer during pinned scroll
-      const lensFlash = document.getElementById('jpHeroLensFlash');
-      if (lensFlash) {
-        if (p > 0.26 && p < 0.48) {
-          const flashWave = Math.sin(((p - 0.26) / 0.22) * Math.PI);
-          lensFlash.style.opacity = String((flashWave * 0.92).toFixed(3));
-          lensFlash.style.transform = `translate(-50%, -50%) scale(${(0.6 + flashWave * 0.75).toFixed(3)})`;
-        } else {
-          lensFlash.style.opacity = '0';
-        }
-      }
-
-      if (rafId === null) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onReady = () => {
-      vid.pause();
-      if (window.scrollY < 4 && vid.currentTime === 0) {
-        try { vid.currentTime = 0.01; } catch {}
-      }
-      onScroll();
-    };
-
-    const onCanPlay = () => setVideoReady(true);
-
-    vid.addEventListener('loadedmetadata', onReady);
-    vid.addEventListener('loadeddata', onReady);
-    vid.addEventListener('canplay', onCanPlay);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    if (vid.readyState >= 1) {
-      onReady();
-    }
-    if (vid.readyState >= 3) {
-      setVideoReady(true);
-    }
-
-    return () => {
-      vid.removeEventListener('loadedmetadata', onReady);
-      vid.removeEventListener('loadeddata', onReady);
-      vid.removeEventListener('canplay', onCanPlay);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [prefersReduced, useVideoMode]);
-
-  // Subtle pointer parallax on desktop
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const springX = useSpring(mouseX, { stiffness: 90, damping: 22 });
-  const springY = useSpring(mouseY, { stiffness: 90, damping: 22 });
-
-  const bgTextX = useTransform(springX, [-1, 1], [18, -18]);
-  const bgTextY = useTransform(springY, [-1, 1], [10, -10]);
-  const personX = useTransform(springX, [-1, 1], [-14, 14]);
-  const personY = useTransform(springY, [-1, 1], [-8, 8]);
-  const personRotateY = useTransform(springX, [-1, 1], [-3.5, 3.5]);
-
-  // Scroll-based parallax using Framer Motion useScroll (starts after hero sticky unpins)
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ['start start', 'end start'],
-  });
-  const scrollBgY = useTransform(scrollYProgress, [0, 1], [0, 28]);
-  const scrollPersonY = useTransform(scrollYProgress, [0, 1], [0, 14]);
-  const scrollStripY = useTransform(scrollYProgress, [0, 1], [0, -8]);
-
-  function getHeroPinTravel() {
-    const heroEl = document.getElementById('hero');
-    const vpEl = document.getElementById('heroStickyViewport');
-    if (heroEl && vpEl) {
-      return Math.max(240, heroEl.offsetHeight - vpEl.offsetHeight);
-    }
-    return 560;
-  }
-
-  useEffect(() => {
-    if (prefersReduced || isMobileOrCoarse) return;
-    const heroEl = document.getElementById('hero');
-    if (!heroEl) return;
-    const onMove = (e) => {
-      const rect = heroEl.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      mouseX.set(Math.max(-1, Math.min(1, nx)));
-      mouseY.set(Math.max(-1, Math.min(1, ny)));
-    };
-    const onLeave = () => {
-      mouseX.set(0);
-      mouseY.set(0);
-    };
-    heroEl.addEventListener('mousemove', onMove, { passive: true });
-    heroEl.addEventListener('mouseleave', onLeave, { passive: true });
-    return () => {
-      heroEl.removeEventListener('mousemove', onMove);
-      heroEl.removeEventListener('mouseleave', onLeave);
-    };
-  }, [prefersReduced, isMobileOrCoarse, mouseX, mouseY]);
 
   const openPhotoLightbox = (idx) => {
     setActiveStripIdx(idx);
@@ -384,167 +214,59 @@ function HeroPhotographerStage() {
     }
   };
 
-  // Show 5 visible cards centered around activeStripIdx on desktop, or scrollable row
-  const currentPose = HERO_POSES[poseIndex];
-
   return h(
     'div',
     { ref: stageRef, className: 'jp-hero-stage' },
 
-    // Subtle champagne gold studio aura behind cutout
+    // Subtle champagne gold studio aura behind photographer
     h('div', { className: 'jp-hero-studio-aura', 'aria-hidden': 'true' }),
 
-    // Layer 1: Giant Editorial Typography Behind Photographer
+    // Layer 1: Single-Line Large Gold "photography jeeva" Typography Behind Photographer
     h(
-      motion.div,
+      'div',
       {
         className: 'jp-hero-backdrop-type',
         'aria-hidden': 'true',
-        initial: prefersReduced ? { opacity: 0.9 } : { opacity: 0, scale: 0.9, y: 28 },
-        animate: { opacity: 1, scale: 1, y: 0 },
-        transition: { duration: 1.05, ease: [0.16, 1, 0.3, 1] },
-        style: {
-          x: isMobileOrCoarse || prefersReduced ? 0 : bgTextX,
-          y: prefersReduced ? 0 : scrollBgY,
-        },
       },
       h(
-        motion.div,
-        {
-          className: 'jp-hero-wordmark-wrap',
-          style: { y: isMobileOrCoarse || prefersReduced ? 0 : bgTextY },
-        },
-        h('span', { className: 'jp-hero-wordmark-sub' }, studioSub.toUpperCase()),
-        h('span', { className: 'jp-hero-wordmark-main' }, studioName.toLowerCase())
+        'div',
+        { className: 'jp-hero-wordmark-wrap' },
+        h(
+          'span',
+          {
+            ref: subLabelRef,
+            className: 'jp-hero-wordmark-main',
+          },
+          backdropBrandText
+        )
       )
     ),
 
-    // Layer 2: Realistic Cutout Photographer with Smooth Pose Transitions
+    // Layer 2: Hero Character Target Slot (occupied by the single shared Canvas)
     h(
-      motion.div,
-      {
-        className: 'jp-hero-cutout-wrap',
-        initial: prefersReduced ? { opacity: 1 } : { opacity: 0, y: 42, scale: 0.95 },
-        animate: { opacity: 1, y: 0, scale: 1 },
-        transition: { duration: 0.95, delay: 0.14, ease: [0.16, 1, 0.3, 1] },
-        style: {
-          x: isMobileOrCoarse || prefersReduced ? 0 : personX,
-          y: prefersReduced ? 0 : scrollPersonY,
-          rotateY: isMobileOrCoarse || prefersReduced ? 0 : personRotateY,
-        },
-      },
+      'div',
+      { className: 'jp-hero-cutout-wrap' },
       h(
-        motion.div,
+        'div',
         {
-          className: 'jp-hero-cutout-float',
-          style: { y: isMobileOrCoarse || prefersReduced ? 0 : personY },
-          animate: prefersReduced
-            ? {}
-            : {
-                y: [0, -7, 0],
-              },
-          transition: {
-            duration: 5.2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          },
+          id: 'heroCanvasSlot',
+          className: 'jp-hero-canvas-slot',
         },
-        useVideoMode
-          ? h(
-              React.Fragment,
-              null,
-              !videoReady &&
-                h('img', {
-                  src: 'images/hero-photographer-1.png',
-                  alt: 'Jeeva — Fine-Art Wedding Photographer Portrait',
-                  className: 'jp-hero-cutout-img',
-                  draggable: false,
-                }),
-              h(
-                'video',
-                {
-                  ref: videoRef,
-                  className: `jp-hero-cutout-img jp-hero-cutout-video ${videoReady ? 'is-ready' : ''}`,
-                  style: { opacity: videoReady ? 1 : 0 },
-                  muted: true,
-                  playsInline: true,
-                  preload: 'auto',
-                  poster: 'images/hero-photographer-1.png',
-                  'aria-label': 'Jeeva — Scroll-Animated Fine-Art Photographer',
-                  onCanPlay: () => setVideoReady(true),
-                  onLoadedData: () => setVideoReady(true),
-                  onError: () => setUseVideoMode(false),
-                },
-                h('source', { src: 'images/jeeva-photographer-transparent.webm', type: 'video/webm' })
-              )
-            )
-          : h(
-              AnimatePresence,
-              { mode: 'sync' },
-              h(motion.img, {
-                key: currentPose.src,
-                src: currentPose.src,
-                alt: currentPose.alt,
-                className: 'jp-hero-cutout-img',
-                draggable: false,
-                initial: prefersReduced
-                  ? { opacity: 1 }
-                  : { opacity: 0, scale: 0.975, y: 8, filter: 'blur(3px)' },
-                animate: { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' },
-                exit: prefersReduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 1.02, y: -6, filter: 'blur(3px)' },
-                transition: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
-              })
-            ),
-        // Camera shutter lens flash glint triggered when scroll begins
         h('div', { id: 'jpHeroLensFlash', className: 'jp-hero-lens-flash', 'aria-hidden': 'true' })
-      ),
-      // Pose dots shown only in static fallback mode
-      !useVideoMode &&
-        h(
-          motion.div,
-          {
-            className: 'jp-hero-pose-pills',
-            initial: { opacity: 0, y: 12 },
-            animate: { opacity: 1, y: 0 },
-            transition: { delay: 0.55, duration: 0.6 },
-          },
-          HERO_POSES.map((pose, idx) =>
-            h(
-              'button',
-              {
-                key: pose.src,
-                type: 'button',
-                className: `jp-pose-dot ${idx === poseIndex ? 'active' : ''}`,
-                onClick: () => setPoseIndex(idx),
-                'aria-label': `Show photographer pose ${idx + 1}`,
-                title: pose.caption,
-              },
-              h('span', { className: 'jp-pose-dot-inner' })
-            )
-          )
-        )
+      )
     ),
 
     // Layer 3: Horizontal Photography Thumbnail Strip Below Character
     h(
-      motion.div,
-      {
-        className: 'jp-hero-strip-wrap',
-        initial: prefersReduced ? { opacity: 1 } : { opacity: 0, y: 26 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.85, delay: 0.32, ease: [0.16, 1, 0.3, 1] },
-        style: { y: prefersReduced ? 0 : scrollStripY },
-      },
+      'div',
+      { className: 'jp-hero-strip-wrap' },
       h(
         'div',
         { className: 'jp-hero-strip-track', role: 'list', 'aria-label': 'Featured Wedding Photography Strip' },
         HERO_STRIP_PHOTOS.map((photo, idx) => {
           const isActive = idx === activeStripIdx;
-          const dist = Math.abs(idx - activeStripIdx);
           return h(
-            motion.button,
+            'button',
             {
               key: photo.src,
               type: 'button',
@@ -552,15 +274,6 @@ function HeroPhotographerStage() {
               className: `jp-strip-card ${isActive ? 'is-active' : ''}`,
               onClick: () => openPhotoLightbox(idx),
               onMouseEnter: () => setActiveStripIdx(idx),
-              animate: prefersReduced
-                ? {}
-                : {
-                    scale: isActive ? 1.07 : dist === 1 ? 0.98 : 0.93,
-                    opacity: isActive ? 1 : dist === 1 ? 0.84 : 0.62,
-                    y: isActive ? -5 : 0,
-                  },
-              whileHover: prefersReduced ? {} : { scale: 1.08, opacity: 1, y: -6 },
-              transition: { type: 'spring', stiffness: 260, damping: 22 },
               'aria-label': `Preview ${photo.title}`,
             },
             h('img', {
@@ -570,31 +283,32 @@ function HeroPhotographerStage() {
               loading: 'eager',
               draggable: false,
             }),
-            h(
-              'span',
-              { className: 'jp-strip-caption' },
-              photo.categoryLabel
-            )
+            h('span', { className: 'jp-strip-caption' }, photo.categoryLabel)
           );
         })
       )
+    ),
+
+    // Scroll Scrub Progress Bar
+    h(
+      'div',
+      { className: 'jp-hero-scroll-progress-track', 'aria-hidden': 'true' },
+      h('div', { ref: progressBarRef, className: 'jp-hero-scroll-progress-fill' })
     )
   );
 }
 
 /* ============================================================================
-   ANIMATION 2: ABOUT SECTION — FLOATING FOUNDER 3D STAGE
+   ANIMATION 2: ABOUT SECTION — FLOATING FOUNDER 3D STAGE (SHARED CANVAS TARGET)
    ============================================================================ */
 function AboutFloatingFounder() {
   const stageRef = useRef(null);
-  const founderWrapRef = useRef(null);
-  const cardsRef = useRef([]);
   const [founderName, setFounderName] = useState('Jeeva');
   const [founderRole, setFounderRole] = useState('Founder & Lead Artist');
+  const [cardsVisible, setCardsVisible] = useState(false);
   const prefersReduced = useReducedMotion();
   const isMobileOrCoarse = useIsCoarsePointer();
 
-  // Sync founder identity with JeevaDB if updated via Admin
   useEffect(() => {
     const syncAbout = () => {
       if (typeof window.JeevaDB !== 'undefined' && typeof window.JeevaDB.getAbout === 'function') {
@@ -614,128 +328,19 @@ function AboutFloatingFounder() {
     };
   }, []);
 
-  // Subtle 3D stage tilt on mouse move (desktop)
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const tiltX = useSpring(useTransform(pointerY, [-1, 1], [5, -5]), { stiffness: 120, damping: 20 });
-  const tiltY = useSpring(useTransform(pointerX, [-1, 1], [-6, 6]), { stiffness: 120, damping: 20 });
-
-  useEffect(() => {
-    if (prefersReduced || isMobileOrCoarse) return;
-    const el = stageRef.current;
-    if (!el) return;
-    const onMove = (e) => {
-      const rect = el.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      pointerX.set(Math.max(-1, Math.min(1, nx)));
-      pointerY.set(Math.max(-1, Math.min(1, ny)));
-    };
-    const onLeave = () => {
-      pointerX.set(0);
-      pointerY.set(0);
-    };
-    el.addEventListener('mousemove', onMove, { passive: true });
-    el.addEventListener('mouseleave', onLeave, { passive: true });
-    return () => {
-      el.removeEventListener('mousemove', onMove);
-      el.removeEventListener('mouseleave', onLeave);
-    };
-  }, [prefersReduced, isMobileOrCoarse, pointerX, pointerY]);
-
-  // Scroll-scrubbed transition from Hero profile icon -> Standing position + GSAP parallax
-  const [founderLanded, setFounderLanded] = useState(false);
-
+  // Show the 4 floating cards as the character nears & arrives in #about
   useEffect(() => {
     if (prefersReduced) {
-      setFounderLanded(true);
+      setCardsVisible(true);
       return;
     }
-
-    let rafId = null;
-
-    const updateJourney = () => {
-      rafId = null;
-      const badge = document.getElementById('heroFounderProfileBadge');
-      const badgeImg = badge ? badge.querySelector('.jp-hero-profile-img') : null;
-      const targetImg = stageRef.current ? stageRef.current.querySelector('.jp-founder-fullbody-img') : null;
-      const ghost = document.getElementById('jpScrollingFounderGhost');
-      const lensFlash = document.getElementById('jpHeroLensFlash');
-
-      if (!badge || !badgeImg || !targetImg || !stageRef.current || !ghost) return;
-
-      const heroEl = document.getElementById('hero');
-      const vpEl = document.getElementById('heroStickyViewport');
-      const pinTravel = heroEl && vpEl ? Math.max(240, heroEl.offsetHeight - vpEl.offsetHeight) : 560;
-
-      const stageRect = stageRef.current.getBoundingClientRect();
-      const targetStageDocTop = stageRect.top + window.scrollY;
-      // Launch profile-to-standing transition right after sticky Hero unpins
-      const startScroll = pinTravel + 8;
-      const endScroll = Math.max(startScroll + 240, targetStageDocTop - Math.max(90, window.innerHeight * 0.32));
-      const rawP = Math.max(0, Math.min(1, (window.scrollY - startScroll) / (endScroll - startScroll)));
-      // Smooth easeInOutQuad
-      const p = rawP < 0.5 ? 2 * rawP * rawP : 1 - Math.pow(-2 * rawP + 2, 2) / 2;
-
-      if (rawP <= 0.015) {
-        badgeImg.style.opacity = '1';
-        badge.classList.remove('is-launched');
-        ghost.style.opacity = '0';
-        targetImg.style.opacity = '0';
-        setFounderLanded(false);
-      } else if (rawP < 0.96) {
-        badgeImg.style.opacity = '0';
-        badge.classList.add('is-launched');
-        targetImg.style.opacity = '0';
-
-        const bRect = badgeImg.getBoundingClientRect();
-        const tRect = targetImg.getBoundingClientRect();
-        const bCx = bRect.left + bRect.width / 2;
-        const bCy = bRect.top + bRect.height / 2;
-        const tCx = tRect.left + tRect.width / 2;
-        const tCy = tRect.top + tRect.height / 2;
-
-        const cx = bCx + (tCx - bCx) * p;
-        const cy = bCy + (tCy - bCy) * p;
-        const w = bRect.width + (tRect.width - bRect.width) * p;
-        const hPx = bRect.height + (tRect.height - bRect.height) * p;
-
-        ghost.style.width = `${w.toFixed(1)}px`;
-        ghost.style.height = `${hPx.toFixed(1)}px`;
-        ghost.style.transform = `translate3d(${(cx - w / 2).toFixed(1)}px, ${(cy - hPx / 2).toFixed(1)}px, 0)`;
-        ghost.style.opacity = '1';
-
-        setFounderLanded(rawP >= 0.74);
-      } else {
-        badgeImg.style.opacity = '0';
-        badge.classList.add('is-launched');
-        ghost.style.opacity = '0';
-        targetImg.style.opacity = '1';
-        setFounderLanded(true);
+    const onTransition = (e) => {
+      if (e.detail && e.detail.transitionProgress >= 0.65) {
+        setCardsVisible(true);
       }
     };
-
-    const scheduleUpdate = () => {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(updateJourney);
-      }
-    };
-
-    updateJourney();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
-
-    // Also attach GSAP ScrollTrigger listener if loaded for scroll sync
-    if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      window.ScrollTrigger.addEventListener('refresh', scheduleUpdate);
-    }
-
-    return () => {
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
+    window.addEventListener('jeeva:transitionProgress', onTransition);
+    return () => window.removeEventListener('jeeva:transitionProgress', onTransition);
   }, [prefersReduced]);
 
   const handleCardClick = (href) => {
@@ -748,73 +353,45 @@ function AboutFloatingFounder() {
   return h(
     'div',
     { ref: stageRef, className: 'jp-founder-3d-stage' },
-
-    // Decorative editorial halo & 3D stage ring behind the founder
     h('div', { className: 'jp-founder-arch-glow', 'aria-hidden': 'true' }),
     h('div', { className: 'jp-founder-3d-ring', 'aria-hidden': 'true' }),
 
-    // Desktop & Tablet 3D Interactive Stage Container
     h(
-      motion.div,
-      {
-        className: 'jp-founder-scene',
-        style:
-          isMobileOrCoarse || prefersReduced
-            ? {}
-            : {
-                rotateX: tiltX,
-                rotateY: tiltY,
-                transformStyle: 'preserve-3d',
-              },
-      },
-
-      // Center Full-Body Founder Cutout (fixed geometry for pixel-exact scroll handoff)
+      'div',
+      { className: 'jp-founder-scene' },
+      // Destination Slot in Center of About Section (shared Canvas docks directly here!)
       h(
         'div',
-        {
-          ref: founderWrapRef,
-          className: 'jp-founder-center-wrap',
-        },
-        h(
-          'div',
-          { className: 'jp-founder-float-inner' },
-          h('img', {
-            src: 'images/founder-fullbody.png',
-            alt: 'Jeeva — Founder & Lead Wedding Photographer (Full Body)',
-            className: 'jp-founder-fullbody-img',
-            loading: 'eager',
-            draggable: false,
-          })
-        ),
+        { className: 'jp-founder-center-wrap' },
+        h('div', {
+          id: 'aboutCharacterSlot',
+          className: 'jp-about-canvas-slot',
+          'aria-label': 'Jeeva — Founder & Lead Wedding Photographer',
+        }),
         h('div', { className: 'jp-founder-ground-shadow', 'aria-hidden': 'true' }),
         h(
-          motion.div,
-          {
-            className: 'jp-founder-nameplate',
-            animate: { opacity: founderLanded ? 1 : 0.35, y: founderLanded ? 0 : 8 },
-            transition: { duration: 0.4 },
-          },
+          'div',
+          { className: 'jp-founder-nameplate' },
           h('span', { className: 'jp-founder-badge-name' }, founderName),
           h('span', { className: 'jp-founder-badge-role' }, founderRole)
         )
       ),
 
-      // 4 Surrounding Floating 3D Information Cards (fan out as founder arrives)
+      // 4 Surrounding Floating 3D Information Cards
       h(
         motion.div,
         {
           className: 'jp-floating-cards-layer',
           initial: 'hidden',
-          animate: founderLanded ? 'visible' : 'hidden',
+          animate: cardsVisible ? 'visible' : 'hidden',
+          whileInView: 'visible',
+          viewport: { once: true, amount: 0.1 },
         },
-        FOUNDER_CARDS.map((card, index) =>
+        FOUNDER_CARDS.map((card) =>
           h(
             motion.div,
             {
               key: card.id,
-              ref: (el) => {
-                cardsRef.current[index] = el;
-              },
               className: `jp-founder-float-card jp-slot-${card.slot}`,
               variants: {
                 hidden: prefersReduced
@@ -853,12 +430,13 @@ function AboutFloatingFounder() {
               motion.div,
               {
                 className: 'jp-float-card-inner',
-                animate: prefersReduced || isMobileOrCoarse
-                  ? {}
-                  : {
-                      y: card.floatY,
-                      rotateZ: card.floatRotate,
-                    },
+                animate:
+                  prefersReduced || isMobileOrCoarse
+                    ? {}
+                    : {
+                        y: card.floatY,
+                        rotateZ: card.floatRotate,
+                      },
                 whileHover: prefersReduced
                   ? {}
                   : {
@@ -895,7 +473,7 @@ function AboutFloatingFounder() {
       )
     ),
 
-    // Filmstrip Timecode Ruler Baseline (inspired by reference video)
+    // Filmstrip Timecode Ruler Baseline
     h(
       'div',
       { className: 'jp-filmstrip-ruler', 'aria-hidden': 'true' },
@@ -911,37 +489,311 @@ function AboutFloatingFounder() {
   );
 }
 
-function FounderScrollGhost() {
-  return h(
-    'div',
-    { id: 'jpScrollingFounderGhost', className: 'jp-scrolling-founder-ghost' },
-    h('img', {
-      src: 'images/founder-fullbody.png',
-      alt: '',
-      className: 'jp-scrolling-founder-img',
-      draggable: false,
-    })
-  );
+/* ============================================================================
+   SINGLE SHARED CANVAS DIRECTOR (COORDINATED GSAP SCROLLTRIGGER PIPELINE)
+   ============================================================================ */
+function SharedCharacterCanvasDirector() {
+  const canvasRef = useRef(null);
+  const frameCacheRef = useRef(new Array(TOTAL_HERO_FRAMES).fill(null));
+  const frameLoadedRef = useRef(new Array(TOTAL_HERO_FRAMES).fill(false));
+  const currentFrameRef = useRef(0);
+  const lastDrawnRef = useRef(-1);
+  const transitionProgressRef = useRef(0);
+  const prefersReduced = useReducedMotion();
+  const isMobileOrCoarse = useIsCoarsePointer();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const heroEl = document.getElementById('hero');
+    const heroSlot = document.getElementById('heroCanvasSlot');
+    const aboutStage = document.querySelector('.jp-founder-3d-stage');
+    const aboutSlot = document.getElementById('aboutCharacterSlot');
+
+    if (!canvas || !heroEl || !heroSlot || !aboutStage || !aboutSlot) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    let cancelled = false;
+    let drawRafId = null;
+    let posRafId = null;
+    let heroST = null;
+    let transitionST = null;
+
+    const drawFrame = (requestedIdx, force = false) => {
+      if (cancelled) return;
+      const clamped = Math.max(0, Math.min(TOTAL_HERO_FRAMES - 1, requestedIdx));
+
+      let drawIdx = clamped;
+      if (!frameLoadedRef.current[drawIdx]) {
+        let found = -1;
+        for (let offset = 1; offset < TOTAL_HERO_FRAMES; offset++) {
+          if (clamped - offset >= 0 && frameLoadedRef.current[clamped - offset]) {
+            found = clamped - offset;
+            break;
+          }
+          if (clamped + offset < TOTAL_HERO_FRAMES && frameLoadedRef.current[clamped + offset]) {
+            found = clamped + offset;
+            break;
+          }
+        }
+        if (found === -1) return;
+        drawIdx = found;
+      }
+
+      if (!force && lastDrawnRef.current === drawIdx) return;
+
+      const img = frameCacheRef.current[drawIdx];
+      if (!img) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      lastDrawnRef.current = drawIdx;
+      canvas.dataset.currentFrame = String(drawIdx + 1);
+      canvas.dataset.totalFrames = String(TOTAL_HERO_FRAMES);
+    };
+
+    const scheduleDraw = () => {
+      if (drawRafId === null) {
+        drawRafId = requestAnimationFrame(() => {
+          drawRafId = null;
+          drawFrame(currentFrameRef.current);
+        });
+      }
+    };
+
+    const updateSharedPosition = () => {
+      posRafId = null;
+      const tp = transitionProgressRef.current;
+      const hRect = heroSlot.getBoundingClientRect();
+      const aRect = aboutSlot.getBoundingClientRect();
+
+      let x, y, w, hPx;
+      if (tp <= 0.001) {
+        x = hRect.left;
+        y = hRect.top;
+        w = hRect.width;
+        hPx = hRect.height;
+        canvas.classList.remove('is-in-about');
+      } else if (tp >= 0.999) {
+        x = aRect.left;
+        y = aRect.top;
+        w = aRect.width;
+        hPx = aRect.height;
+        canvas.classList.add('is-in-about');
+      } else {
+        const eased = tp < 0.5 ? 2 * tp * tp : 1 - Math.pow(-2 * tp + 2, 2) / 2;
+        x = hRect.left + (aRect.left - hRect.left) * eased;
+        y = hRect.top + (aRect.top - hRect.top) * eased;
+        w = hRect.width + (aRect.width - hRect.width) * eased;
+        hPx = hRect.height + (aRect.height - hRect.height) * eased;
+        if (tp > 0.7) canvas.classList.add('is-in-about');
+        else canvas.classList.remove('is-in-about');
+      }
+
+      canvas.style.width = `${w.toFixed(2)}px`;
+      canvas.style.height = `${hPx.toFixed(2)}px`;
+      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      canvas.dataset.transitionProgress = tp.toFixed(3);
+    };
+
+    const schedulePositionUpdate = () => {
+      if (posRafId === null) {
+        posRafId = requestAnimationFrame(updateSharedPosition);
+      }
+    };
+
+    const loadSingleFrame = (idx) =>
+      new Promise((resolve) => {
+        if (cancelled || frameLoadedRef.current[idx] || frameCacheRef.current[idx]) {
+          resolve();
+          return;
+        }
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (cancelled) {
+            resolve();
+            return;
+          }
+          frameCacheRef.current[idx] = img;
+          frameLoadedRef.current[idx] = true;
+          const loadedCount = frameLoadedRef.current.filter(Boolean).length;
+          canvas.dataset.loadedCount = String(loadedCount);
+
+          if (idx === 0 || Math.abs(idx - currentFrameRef.current) <= 2) {
+            drawFrame(currentFrameRef.current, idx === currentFrameRef.current);
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = getHeroFramePath(idx);
+      });
+
+    const preloadSequence = async () => {
+      await loadSingleFrame(0);
+      if (cancelled) return;
+
+      const anchors = [31, 63, 95, 127, 159, 191];
+      await Promise.all(anchors.map((a) => loadSingleFrame(a)));
+      if (cancelled) return;
+
+      const batchSize = 8;
+      for (let start = 1; start < TOTAL_HERO_FRAMES; start += batchSize) {
+        if (cancelled) break;
+        const batch = [];
+        for (let j = start; j < Math.min(TOTAL_HERO_FRAMES, start + batchSize); j++) {
+          if (!frameLoadedRef.current[j]) {
+            batch.push(loadSingleFrame(j));
+          }
+        }
+        if (batch.length) {
+          await Promise.all(batch);
+        }
+      }
+
+      if (!cancelled && typeof window.ScrollTrigger !== 'undefined') {
+        window.ScrollTrigger.refresh();
+      }
+    };
+
+    preloadSequence();
+    updateSharedPosition();
+
+    if (prefersReduced || typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
+      window.addEventListener('scroll', schedulePositionUpdate, { passive: true });
+      window.addEventListener('resize', schedulePositionUpdate, { passive: true });
+      return () => {
+        cancelled = true;
+        window.removeEventListener('scroll', schedulePositionUpdate);
+        window.removeEventListener('resize', schedulePositionUpdate);
+      };
+    }
+
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const scrollDistance = isMobileOrCoarse ? '+=1550' : '+=2300';
+
+    const gsapCtx = gsap.context(() => {
+      // PHASE 1 (0..0.82): Camera animation 1..192 | PHASE 2 (0.82..1.0): Hold final smile (frame 192)
+      heroST = ScrollTrigger.create({
+        trigger: heroEl,
+        start: 'top top',
+        end: scrollDistance,
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        scrub: 0.5,
+        onUpdate: (self) => {
+          const p = Math.max(0, Math.min(1, self.progress));
+          const animP = Math.min(1, p / 0.82);
+          currentFrameRef.current = Math.round(animP * (TOTAL_HERO_FRAMES - 1));
+
+          const lensFlash = document.getElementById('jpHeroLensFlash');
+          if (lensFlash) {
+            if (animP > 0.28 && animP < 0.46) {
+              const wave = Math.sin(((animP - 0.28) / 0.18) * Math.PI);
+              lensFlash.style.opacity = String((wave * 0.9).toFixed(3));
+              lensFlash.style.transform = `translate(-50%, -50%) scale(${(0.55 + wave * 0.8).toFixed(3)})`;
+            } else {
+              lensFlash.style.opacity = '0';
+            }
+          }
+
+          window.dispatchEvent(new CustomEvent('jeeva:heroProgress', { detail: { heroProgress: p } }));
+          scheduleDraw();
+          schedulePositionUpdate();
+        },
+      });
+
+      // PHASE 3 (Hero unpins -> About slot arrives in view): Smooth physical travel Hero -> About
+      // PHASE 4 (About slot positioned & further down): Stays docked stationary in About center
+      transitionST = ScrollTrigger.create({
+        trigger: aboutSlot,
+        start: () => (heroST ? heroST.end : 1800),
+        end: () => (isMobileOrCoarse ? 'center 34%' : 'center center'),
+        scrub: true,
+        onUpdate: (self) => {
+          transitionProgressRef.current = Math.max(0, Math.min(1, self.progress));
+          if (self.progress > 0.01 && currentFrameRef.current < TOTAL_HERO_FRAMES - 1) {
+            currentFrameRef.current = TOTAL_HERO_FRAMES - 1;
+            scheduleDraw();
+          }
+          window.dispatchEvent(
+            new CustomEvent('jeeva:transitionProgress', { detail: { transitionProgress: self.progress } })
+          );
+          schedulePositionUpdate();
+        },
+      });
+    });
+
+    // Keep docked position synced with native scroll & resize even after Phase 4 completes
+    const onNativeScrollOrResize = () => {
+      schedulePositionUpdate();
+    };
+    window.addEventListener('scroll', onNativeScrollOrResize, { passive: true });
+    window.addEventListener('resize', () => {
+      ScrollTrigger.refresh();
+      schedulePositionUpdate();
+    }, { passive: true });
+
+    // Initial refresh after layout settles
+    const refreshTimer = setTimeout(() => {
+      ScrollTrigger.refresh();
+      updateSharedPosition();
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(refreshTimer);
+      window.removeEventListener('scroll', onNativeScrollOrResize);
+      if (drawRafId !== null) cancelAnimationFrame(drawRafId);
+      if (posRafId !== null) cancelAnimationFrame(posRafId);
+      if (heroST) heroST.kill();
+      if (transitionST) transitionST.kill();
+      gsapCtx.revert();
+    };
+  }, [prefersReduced, isMobileOrCoarse]);
+
+  return h('canvas', {
+    ref: canvasRef,
+    id: 'heroSequenceCanvas',
+    width: FRAME_WIDTH,
+    height: FRAME_HEIGHT,
+    className: 'jp-shared-character-canvas',
+    'aria-label': 'Jeeva — Scroll-Controlled Photographer Journey',
+  });
 }
 
 /* ============================================================================
-   MOUNT REACT ROOTS CLEANLY
+   UNIFIED PORTAL EXPERIENCE (SYNCHRONOUSLY COMMITS HERO, ABOUT & SHARED CANVAS)
    ============================================================================ */
+function JeevaMotionExperience({ heroMount, aboutMount }) {
+  return h(
+    React.Fragment,
+    null,
+    heroMount ? createPortal(h(HeroPhotographerStage), heroMount) : null,
+    aboutMount ? createPortal(h(AboutFloatingFounder), aboutMount) : null,
+    h(SharedCharacterCanvasDirector)
+  );
+}
+
 function mountMotionSections() {
   const heroMount = document.getElementById('heroPhotographerStage');
-  if (heroMount) {
-    createRoot(heroMount).render(h(HeroPhotographerStage));
-  }
-
-  const ghostMount = document.getElementById('founderScrollGhostMount');
-  if (ghostMount) {
-    createRoot(ghostMount).render(h(FounderScrollGhost));
-  }
-
   const aboutMount = document.getElementById('aboutFloatingFounderMount');
-  if (aboutMount) {
-    createRoot(aboutMount).render(h(AboutFloatingFounder));
+  if (!heroMount && !aboutMount) return;
+
+  let sharedMount = document.getElementById('sharedCharacterCanvasMount');
+  if (!sharedMount) {
+    sharedMount = document.createElement('div');
+    sharedMount.id = 'sharedCharacterCanvasMount';
+    document.body.appendChild(sharedMount);
   }
+  createRoot(sharedMount).render(
+    h(JeevaMotionExperience, { heroMount, aboutMount })
+  );
 }
 
 if (document.readyState === 'loading') {

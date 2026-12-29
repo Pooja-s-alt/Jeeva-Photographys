@@ -4052,25 +4052,25 @@ ul, ol {
 .hero-section {
   position: relative;
   display: block;
-  height: calc(100vh + 640px);
+  height: 100vh;
+  min-height: 620px;
+  width: 100%;
   padding: 0;
-  overflow: visible;
+  overflow: hidden;
   background-color: var(--bg-green-primary);
 }
 
 .jp-hero-sticky-viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
   width: 100%;
-  height: 100vh;
-  min-height: 600px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   overflow: hidden;
-  padding-top: clamp(5.8rem, 12vh, 7.6rem);
-  padding-bottom: 1rem;
+  padding-top: clamp(4.2rem, 8.2vh, 4.9rem);
+  padding-bottom: 0.75rem;
 }
 
 .hero-section .hero-bg-img {
@@ -4103,7 +4103,6 @@ ul, ol {
   flex-direction: column;
   align-items: center;
   perspective: 1200px;
-  isolation: isolate;
 }
 
 .jp-hero-studio-aura {
@@ -4127,7 +4126,7 @@ ul, ol {
 /* Giant Background Brand Typography */
 .jp-hero-backdrop-type {
   position: absolute;
-  top: clamp(0.1rem, 1.5vh, 1.2rem);
+  top: clamp(3.4rem, 12vh, 6.2rem);
   left: 0;
   right: 0;
   display: flex;
@@ -4143,19 +4142,21 @@ ul, ol {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  width: 100%;
 }
 
 .jp-hero-wordmark-main {
   font-family: var(--font-serif);
-  font-size: clamp(4.6rem, 15vw, 13rem);
+  font-size: clamp(2.35rem, 8.2vw, 7.6rem);
   font-weight: 700;
-  line-height: 0.84;
-  letter-spacing: -0.035em;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   background: linear-gradient(
     180deg,
-    rgba(242, 226, 198, 0.92) 0%,
-    rgba(212, 180, 131, 0.56) 65%,
-    rgba(212, 180, 131, 0.14) 100%
+    rgba(242, 226, 198, 0.94) 0%,
+    rgba(212, 180, 131, 0.58) 65%,
+    rgba(212, 180, 131, 0.16) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -4163,58 +4164,46 @@ ul, ol {
   text-shadow: 0 18px 45px rgba(12, 18, 11, 0.35);
 }
 
-.jp-hero-wordmark-sub {
-  margin-bottom: 0.35rem;
-  font-family: var(--font-sans);
-  font-size: clamp(0.68rem, 1.2vw, 0.95rem);
-  font-weight: 600;
-  letter-spacing: 0.65em;
-  color: rgba(242, 226, 198, 0.62);
-}
-
-/* Realistic Cutout Photographer Stage */
+/* Hero Character Target Slot (Shared Canvas starts here) */
 .jp-hero-cutout-wrap {
   position: relative;
   z-index: 3;
-  width: min(360px, 78vw);
-  height: clamp(190px, 27vh, 280px);
+  width: min(440px, 88vw);
+  height: clamp(255px, 39vh, 405px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-top: clamp(0.15rem, 0.8vh, 0.5rem);
+  margin-top: clamp(0.25rem, 0.8vh, 0.6rem);
+  overflow: visible;
 }
 
-.jp-hero-cutout-float {
+.jp-hero-canvas-slot {
   position: relative;
-  width: 100%;
   height: 100%;
+  aspect-ratio: 720 / 1280;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 
-.jp-hero-cutout-img {
-  position: absolute;
-  bottom: 0;
-  max-height: 100%;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 22px 34px rgba(10, 15, 9, 0.72));
-  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
-  will-change: transform, opacity, filter;
-}
-
-.jp-hero-cutout-video {
-  max-height: 100%;
-  height: 100%;
+/* Single Shared Canvas Element travelling seamlessly from Hero -> About */
+.jp-shared-character-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  display: block;
   background: transparent;
   pointer-events: none;
-  filter: none;
-  transition: opacity 0.25s ease;
-  will-change: transform, opacity;
+  transform-origin: top left;
+  will-change: transform, width, height;
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+}
+
+.jp-shared-character-canvas.is-in-about {
+  -webkit-mask-image: linear-gradient(to bottom, #000 92%, rgba(0, 0, 0, 0.7) 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 92%, rgba(0, 0, 0, 0.7) 97%, transparent 100%);
 }
 
 .jp-hero-pose-pills {
@@ -4253,8 +4242,8 @@ ul, ol {
   z-index: 4;
   width: 100%;
   max-width: 1060px;
-  margin-top: -12px;
-  padding: 0.35rem 0.5rem 0.15rem;
+  margin-top: -22px;
+  padding: 0.2rem 0.5rem 0.1rem;
 }
 
 .jp-hero-strip-track {
@@ -4262,13 +4251,13 @@ ul, ol {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: 0.35rem 0.4rem;
+  padding: 0.3rem 0.4rem;
 }
 
 .jp-strip-card {
   position: relative;
-  flex: 0 0 clamp(104px, 11vw, 128px);
-  height: clamp(60px, 9.2vh, 82px);
+  flex: 0 0 clamp(100px, 10.5vw, 124px);
+  height: clamp(56px, 8.2vh, 76px);
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -4278,8 +4267,8 @@ ul, ol {
 }
 
 .jp-strip-card.is-active {
-  flex: 0 0 clamp(128px, 13.5vw, 156px);
-  height: clamp(70px, 10.8vh, 94px);
+  flex: 0 0 clamp(122px, 12.8vw, 148px);
+  height: clamp(64px, 9.5vh, 86px);
   border: 2px solid var(--gold-primary);
   box-shadow: 0 14px 36px rgba(212, 180, 131, 0.38), 0 0 0 4px rgba(212, 180, 131, 0.12);
 }
@@ -4322,35 +4311,53 @@ ul, ol {
 .hero-enter-4 { animation: fadeInUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both; }
 
 .hero-section .hero-title {
-  font-size: clamp(1.72rem, 3.3vw, 2.95rem);
-  line-height: 1.06;
-  margin-bottom: 0.25rem;
+  font-size: clamp(1.62rem, 3.1vw, 2.75rem);
+  line-height: 1.05;
+  margin-bottom: 0.2rem;
 }
 
 .hero-section .hero-divider {
-  margin: 0.48rem auto 0.55rem;
+  margin: 0.4rem auto 0.45rem;
 }
 
 .hero-section .hero-subtitle {
-  margin-bottom: 0.85rem;
-  font-size: clamp(0.84rem, 1.05vw, 1.02rem);
-  line-height: 1.5;
-  max-width: 650px;
+  margin-bottom: 0.7rem;
+  font-size: clamp(0.82rem, 1vw, 0.98rem);
+  line-height: 1.45;
+  max-width: 660px;
 }
 
 .hero-section .hero-buttons {
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .hero-section .hero-buttons .btn {
-  padding: 0.72rem 1.4rem;
-  font-size: 0.8rem;
+  padding: 0.66rem 1.3rem;
+  font-size: 0.78rem;
 }
 
 .hero-section .hero-trust-bar {
-  margin-top: 0.8rem;
-  padding: 0.55rem 1.35rem;
-  gap: 1.4rem;
+  margin-top: 0.55rem;
+  padding: 0.46rem 1.25rem;
+  gap: 1.3rem;
+}
+
+.jp-hero-scroll-progress-track {
+  width: min(320px, 64vw);
+  height: 2px;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: rgba(212, 180, 131, 0.16);
+  overflow: hidden;
+}
+
+.jp-hero-scroll-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 .hero-section .hero-trust-bar .trust-num {
@@ -4589,7 +4596,7 @@ ul, ol {
 
 .jp-founder-scene {
   position: relative;
-  min-height: 525px;
+  min-height: clamp(450px, 67vh, 525px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -4606,26 +4613,23 @@ ul, ol {
   transform: translateZ(20px);
 }
 
-.jp-founder-float-inner {
+.jp-about-canvas-slot {
+  height: clamp(390px, 58vh, 480px);
+  aspect-ratio: 720 / 1280;
+  position: relative;
   display: flex;
+  align-items: flex-end;
   justify-content: center;
 }
 
-.jp-founder-fullbody-img {
-  height: 490px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 26px 34px rgba(28, 38, 27, 0.28));
-  will-change: transform;
-}
-
 .jp-founder-ground-shadow {
-  width: 210px;
-  height: 22px;
-  margin-top: -10px;
+  width: 240px;
+  height: 24px;
+  margin-top: -12px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(30, 39, 29, 0.34) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(24, 34, 23, 0.36) 0%, transparent 72%);
+  position: relative;
+  z-index: 2;
 }
 
 .jp-founder-nameplate {
@@ -4675,25 +4679,25 @@ ul, ol {
 }
 
 .jp-slot-top-left {
-  top: 7%;
+  top: 2%;
   left: 2%;
   transform: translateZ(38px);
 }
 
 .jp-slot-top-right {
-  top: 9%;
+  top: 3%;
   right: 2%;
   transform: translateZ(48px);
 }
 
 .jp-slot-bottom-left {
-  bottom: 18%;
+  bottom: 12%;
   left: 0%;
   transform: translateZ(56px);
 }
 
 .jp-slot-bottom-right {
-  bottom: 16%;
+  bottom: 11%;
   right: 0%;
   transform: translateZ(42px);
 }
@@ -4815,9 +4819,8 @@ ul, ol {
     gap: 1.75rem;
   }
 
-  .jp-founder-fullbody-img {
-    height: auto;
-    max-height: 410px;
+  .jp-about-canvas-slot {
+    height: clamp(320px, 44vh, 390px);
   }
 
   .jp-founder-3d-ring {
@@ -4847,38 +4850,24 @@ ul, ol {
 
 @media (max-width: 768px) {
   .hero-section {
-    display: block;
-    height: calc(100vh + 480px);
+    height: 100vh;
+    min-height: 580px;
     padding: 0;
   }
 
-  .jp-hero-stage-mount,
-  .jp-hero-stage,
-  .jp-hero-strip-wrap {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .hero-section .hero-content {
-    width: 100%;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-    max-width: 100%;
-  }
-
   .jp-hero-sticky-viewport {
-    padding-top: clamp(6.2rem, 13.5vh, 7.5rem);
-    padding-bottom: 1rem;
+    padding-top: 4.1rem;
+    padding-bottom: 0.75rem;
     justify-content: flex-start;
   }
 
   .jp-hero-backdrop-type {
-    top: 0.15rem;
+    top: 4.8rem;
   }
 
   .jp-hero-cutout-wrap {
-    height: clamp(175px, 23vh, 220px);
-    margin-top: 0.75rem;
+    height: clamp(220px, 33vh, 285px);
+    margin-top: 0.45rem;
   }
 
   .hero-section .hero-title {
@@ -4888,19 +4877,6 @@ ul, ol {
   .hero-section .hero-subtitle {
     font-size: 0.88rem;
     margin-bottom: 0.85rem;
-  }
-
-  .hero-section .hero-buttons {
-    flex-direction: row;
-    padding-right: 0;
-    justify-content: center;
-  }
-
-  .hero-section .hero-buttons .btn {
-    width: auto;
-    max-width: none;
-    padding: 0.65rem 1.1rem;
-    font-size: 0.78rem;
   }
 
   .hero-section .hero-trust-bar {
@@ -4965,8 +4941,8 @@ ul, ol {
     grid-template-columns: 1fr;
   }
 
-  .jp-founder-fullbody-img {
-    max-height: 360px;
+  .jp-about-canvas-slot {
+    height: 330px;
   }
 }
 
@@ -5091,4 +5067,5 @@ ul, ol {
     height: 42px;
   }
 }
+
 

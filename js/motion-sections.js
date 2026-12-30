@@ -11,7 +11,7 @@ const FRAME_HEIGHT = 1920;
 
 function getHeroFramePath(index) {
   const num = String(Math.max(1, Math.min(TOTAL_HERO_FRAMES, index + 1))).padStart(3, '0');
-  return `images/hero-frames/frame-${num}.webp`;
+  return `images/hero-frames/frame-${num}.webp?v=5.2_3d_240`;
 }
 
 const HERO_STRIP_PHOTOS = [

@@ -4206,36 +4206,6 @@ ul, ol {
   mask-image: linear-gradient(to bottom, #000 92%, rgba(0, 0, 0, 0.7) 97%, transparent 100%);
 }
 
-.jp-hero-pose-pills {
-  position: absolute;
-  bottom: 28px;
-  right: 4px;
-  z-index: 5;
-  display: flex;
-  gap: 0.45rem;
-  padding: 0.4rem 0.6rem;
-  background: rgba(22, 30, 21, 0.72);
-  border: 1px solid rgba(212, 180, 131, 0.35);
-  border-radius: var(--radius-full);
-  backdrop-filter: blur(8px);
-}
-
-.jp-pose-dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
-  transition: transform 0.25s ease, background 0.25s ease, width 0.25s ease;
-}
-
-.jp-pose-dot.active {
-  width: 24px;
-  border-radius: 999px;
-  background: var(--gold-primary);
-  box-shadow: 0 0 10px rgba(212, 180, 131, 0.65);
-}
-
 /* Horizontal Photography Thumbnail Strip Below Character */
 .jp-hero-strip-wrap {
   position: relative;
@@ -4964,79 +4934,7 @@ ul, ol {
   }
 }
 
-/* ==========================================================================
-   SCROLL-DRIVEN PROFILE ICON -> STANDING FOUNDER TRANSITION
-   ========================================================================== */
-
-.jp-hero-profile-badge {
-  position: relative;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 35%, rgba(61, 75, 59, 0.95) 0%, rgba(22, 30, 21, 0.98) 100%);
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 8px 24px rgba(10, 15, 9, 0.48), 0 0 0 4px rgba(212, 180, 131, 0.14);
-  overflow: visible;
-  flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.jp-hero-profile-badge:hover {
-  transform: translateY(-3px) scale(1.06);
-  border-color: var(--gold-light);
-  box-shadow: 0 12px 30px rgba(212, 180, 131, 0.4), 0 0 0 6px rgba(212, 180, 131, 0.2);
-}
-
-.jp-hero-profile-badge.is-launched {
-  border-color: rgba(212, 180, 131, 0.35);
-  box-shadow: 0 4px 12px rgba(10, 15, 9, 0.3);
-}
-
-.jp-hero-profile-ring {
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px dashed rgba(212, 180, 131, 0.45);
-  pointer-events: none;
-  animation: jpSpinSlow 14s linear infinite;
-}
-
-@keyframes jpSpinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.jp-hero-profile-img {
-  height: 48px;
-  width: auto;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-  transition: opacity 0.12s linear;
-}
-
-.jp-scrolling-founder-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 900;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, width, height, opacity;
-  transform-origin: center center;
-}
-
-.jp-scrolling-founder-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 24px 36px rgba(20, 28, 19, 0.36));
-}
-
+/* Hero Camera Lens Flash Glint */
 .jp-hero-lens-flash {
   position: absolute;
   top: 38%;
@@ -5056,16 +4954,6 @@ ul, ol {
   opacity: 0;
   z-index: 6;
   will-change: transform, opacity;
-}
-
-@media (max-width: 768px) {
-  .jp-hero-profile-badge {
-    width: 50px;
-    height: 50px;
-  }
-  .jp-hero-profile-img {
-    height: 42px;
-  }
 }
 
 

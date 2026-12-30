@@ -5,9 +5,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 
 const h = React.createElement;
 
-const TOTAL_HERO_FRAMES = 192;
-const FRAME_WIDTH = 720;
-const FRAME_HEIGHT = 1280;
+const TOTAL_HERO_FRAMES = 240;
+const FRAME_WIDTH = 1080;
+const FRAME_HEIGHT = 1920;
 
 function getHeroFramePath(index) {
   const num = String(Math.max(1, Math.min(TOTAL_HERO_FRAMES, index + 1))).padStart(3, '0');
@@ -144,8 +144,8 @@ function useIsCoarsePointer() {
 
 /* ============================================================================
    COORDINATED HERO + ABOUT SHARED CANVAS JOURNEY
-   - Phase 1 (0..82% Hero pin): 192-frame camera animation + PHOTOGRAPHY JEEVA reveal
-   - Phase 2 (82..100% Hero pin): Hold final smiling pose (frame 192)
+   - Phase 1 (0..82% Hero pin): 240-frame camera animation + jeeva photography reveal
+   - Phase 2 (82..100% Hero pin): Hold final smiling pose (frame 240)
    - Phase 3 (Hero unpin -> About center): Single shared Canvas travels Hero -> About
    - Phase 4 (About center & beyond): Character settles stationary inside #about
    ============================================================================ */
@@ -177,8 +177,8 @@ function HeroPhotographerStage() {
     };
   }, []);
 
-  // Build single-line Hero backdrop text ("photography jeeva")
-  const backdropBrandText = `${studioSub} ${studioName}`.trim().toLowerCase();
+  // Build single-line Hero backdrop text ("jeeva photography")
+  const backdropBrandText = `${studioName} ${studioSub}`.trim().toLowerCase();
 
   useEffect(() => {
     const onHeroProgress = (e) => {
@@ -221,7 +221,7 @@ function HeroPhotographerStage() {
     // Subtle champagne gold studio aura behind photographer
     h('div', { className: 'jp-hero-studio-aura', 'aria-hidden': 'true' }),
 
-    // Layer 1: Single-Line Large Gold "photography jeeva" Typography Behind Photographer
+    // Layer 1: Single-Line Large Gold "jeeva photography" Typography Behind Photographer
     h(
       'div',
       {
@@ -634,7 +634,7 @@ function SharedCharacterCanvasDirector() {
       await loadSingleFrame(0);
       if (cancelled) return;
 
-      const anchors = [31, 63, 95, 127, 159, 191];
+      const anchors = [39, 79, 119, 159, 199, 239];
       await Promise.all(anchors.map((a) => loadSingleFrame(a)));
       if (cancelled) return;
 
@@ -677,7 +677,7 @@ function SharedCharacterCanvasDirector() {
     const scrollDistance = isMobileOrCoarse ? '+=1550' : '+=2300';
 
     const gsapCtx = gsap.context(() => {
-      // PHASE 1 (0..0.82): Camera animation 1..192 | PHASE 2 (0.82..1.0): Hold final smile (frame 192)
+      // PHASE 1 (0..0.82): Camera animation 1..240 | PHASE 2 (0.82..1.0): Hold final smile (frame 240)
       heroST = ScrollTrigger.create({
         trigger: heroEl,
         start: 'top top',
